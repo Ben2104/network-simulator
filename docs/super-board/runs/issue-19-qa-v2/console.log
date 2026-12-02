@@ -1,0 +1,12 @@
+console:
+Emulating viewport: {"deviceScaleFactor":1,"isMobile":false,"hasTouch":false,"isLandscape":false,"width":375,"height":667}
+## Console messages
+Showing 1-5 of 5 (Page 1 of 1).
+msgid=447 [debug] [vite] connecting... (1 args)
+msgid=448 [info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold (2 args)
+msgid=449 [debug] [vite] connected. (1 args)
+msgid=450 [warn] THREE.Clock: This module has been deprecated. Please use THREE.Timer instead. (1 args)
+msgid=451 [warn] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead. (1 args)
+help[2]:
+  Run `chrome-devtools-axi console-get <id>` to see a specific message
+  Run `chrome-devtools-axi console --type error` to filter by type

@@ -1,0 +1,25 @@
+radio-arrow [{"name":"BFS · fewest hops","checked":"true","focused":true},{"name":"Dijkstra · lowest cost","checked":"false","focused":false},{"name":"BGP · AS policy","checked":"false","focused":false}]
+preset-keyboard essay.pdf 1,048,576 B
+preset-selected Your file
+✓ Packetized
+
+essay.pdf
+
+1,048,576 B · 700 packets → 3 cars
+
+Choose another file
+send-state Searching · BFS is exploring stations, 16 of 27 visitedSTATE: SEARCHING
+pause-state Resume
+road-before {"name":"CSULB Parking Lot – Long Beach ISP online","checked":"true"}
+road-after {"name":"CSULB Parking Lot – Long Beach ISP online","checked":"false","text":"✕ Offline"}
+bandwidth-focus {"tag":"SELECT","label":"Bandwidth (Mbps)","outline":"rgb(0, 95, 204) auto 1px"}
+bandwidth-value 1000
+road-apply CSULB Parking Lot – Long Beach ISP
+7.5 km · 1,000 Mbps · cost 1
+✕ Offline
+Edit
+sender-selects 0
+real-upload qa.txt is 18 B (under the 10 MB limit): 1 packet in 1 car.
+
+✓ Verified in Oregon — hash match sha256 fc4405c69c9c…
+upload-announcement {"badgeLive":null,"status":"File packetized: qa.txt (18 B) · 1 packets prepared into 1 packet cars parked at CSULBSTATE: LOADED"}

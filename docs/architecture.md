@@ -645,7 +645,7 @@ Live failure tests wait for the route response before checking the rendered upda
 | `sim/` hook + timeline                 | Done (`useSimulation`, `timeline.ts`)             |
 | 3D scene, cars, camera                 | Done (Kenney cars and towns, primitive fallback)  |
 | E2E tests (Playwright, CI job `e2e`)   | Done                                              |
-| Component tests                        | To do                                             |
+| Component tests                        | Static names + [audit](qa/a11y-audit.md)          |
 
 ## Roadmap
 
