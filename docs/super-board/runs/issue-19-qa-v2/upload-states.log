@@ -1,0 +1,30 @@
+mismatch Your file
+✓ Packetized
+
+qa.txt
+
+18 B · 1 packets → 1 car
+
+qa.txt is 18 B (under the 10 MB limit): 1 packet in 1 car.
+
+⚠ Hash mismatch sha256 000000000000…
+
+Choose another file
+alerts []
+failed Your file
+Awaiting input
+
+Drag & drop a file or browse
+
+Up to 10 MB · sent to our Oregon server, hashed, then deleted (never stored)
+
+1 car per 416.7 KB · 10 MB = 24 cars
+
+QA injected upload failure
+
+or simulate without uploading
+
+Enter message or select sample
+Packetize message
+Presets
+alerts ["QA injected upload failure"]

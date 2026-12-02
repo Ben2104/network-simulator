@@ -1,0 +1,31 @@
+network:
+Emulating viewport: {"deviceScaleFactor":1,"isMobile":false,"hasTouch":false,"isLandscape":false,"width":375,"height":667}
+## Network requests
+Showing 1-84 of 84 (Page 1 of 1).
+reqid=1014 GET http://localhost:5173/ [304]
+reqid=1015 GET http://localhost:5173/@vite/client [304]
+reqid=1016 GET http://localhost:5173/src/main.tsx?t=1796245271424 [304]
+reqid=1017 GET http://localhost:5173/@react-refresh [304]
+reqid=1018 GET http://localhost:5173/node_modules/.vite/deps/react.js?v=3b114fe8 [200]
+reqid=1019 GET http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=1d31878b [200]
+reqid=1020 GET http://localhost:5173/src/App.tsx?t=1796245271424 [304]
+reqid=1021 GET http://localhost:5173/src/styles.css [304]
+reqid=1022 GET http://localhost:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=3b114fe8 [200]
+reqid=1023 GET http://localhost:5173/node_modules/.vite/deps/react-DVysq74o.js?v=c6942ec1 [200]
+reqid=1024 GET http://localhost:5173/node_modules/.vite/deps/client-DkfLfo8H.js?v=c6942ec1 [200]
+reqid=1025 GET http://localhost:5173/node_modules/.vite/deps/rolldown-runtime-Bk_YeHJf.js?v=c6942ec1 [200]
+reqid=1026 GET http://localhost:5173/node_modules/.vite/deps/react-dom-BO6oNuFM.js?v=c6942ec1 [200]
+reqid=1027 GET http://localhost:5173/node_modules/.vite/deps/scheduler-oj2ZyMNx.js?v=c6942ec1 [200]
+reqid=1028 GET http://localhost:5173/src/api/client.ts [304]
+reqid=1029 GET http://localhost:5173/src/api/wake.ts [304]
+reqid=1030 GET http://localhost:5173/src/scene3d/SceneBoundary.tsx [304]
+reqid=1031 GET http://localhost:5173/src/scene3d/webgl.ts [304]
+reqid=1032 GET http://localhost:5173/src/sim/useSimulation.ts?t=1796245271424 [304]
+reqid=1033 GET http://localhost:5173/src/sim/progress.ts?t=1796245271424 [304]
+reqid=1034 GET http://localhost:5173/src/ui/Chrome.tsx?t=1796245271424 [304]
+reqid=1035 GET http://localhost:5173/src/ui/LoadingScreen.tsx [304]
+reqid=1036 GET http://localhost:5173/src/ui/copy.ts?t=1796245271424 [304]
+    ... (truncated, 7610 chars total)
+help[2]:
+  Run `chrome-devtools-axi network-get <id>` to see request details
+  Run `chrome-devtools-axi network --type fetch` to filter by type
