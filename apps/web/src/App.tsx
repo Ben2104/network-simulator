@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import type { Network } from '@netsim/shared';
+import type { Network, RoutingAlgorithm } from '@netsim/shared';
 import { api } from './api/client';
 import { withWake } from './api/wake';
 import type { CameraMode, RigApi } from './scene3d/CameraRig';
@@ -76,6 +76,18 @@ export function App() {
   const sim = useSimulation(network);
   const { phase, route, upload } = sim;
   const activeAlgorithm = route?.algorithm ?? sim.algorithm;
+
+  function compareRoutes() {
+    const algorithms: RoutingAlgorithm[] = ['bfs', 'dijkstra', 'bgp'];
+
+    // Capture the closures once so all three algorithms see the same network.
+    const disabledNodeIds = [...sim.disabledNodeIds];
+    const disabledLinkIds = [...sim.disabledLinkIds];
+
+    // TODO: Use each algorithm to build an api.route request.
+    // For now, log the inputs so you can verify the button reads the current settings.
+    console.log({ algorithms, disabledNodeIds, disabledLinkIds });
+  }
 
   const showPath = phase === 'driving' || phase === 'delivered' || phase === 'blocked';
   const pathLinkIds = useMemo(
@@ -310,6 +322,9 @@ export function App() {
               now={sim.elapsed}
               paused={sim.paused || sim.rerouting}
             />
+            <button type="button" onClick={compareRoutes}>
+              Compare routes
+            </button>
             <RouteCard
               live={sim.rerouteCount > 0}
               algorithm={sim.algorithm}
