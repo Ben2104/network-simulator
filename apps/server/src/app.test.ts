@@ -35,7 +35,7 @@ describe('API', () => {
     }>();
     expect(doc.info.title).toBe('Network Simulator API');
     expect(Object.keys(doc.paths)).toEqual(
-      expect.arrayContaining(['/', '/api/health', '/api/network', '/api/route']),
+      expect.arrayContaining(['/', '/api/health', '/api/network', '/api/packetize', '/api/route']),
     );
   });
 
