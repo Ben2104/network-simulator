@@ -1,5 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import type { Network, RoutingAlgorithm } from '@netsim/shared';
+import {
+  usesLinkCost,
+  type Network,
+  type RouteResponse,
+  type RoutingAlgorithm,
+} from '@netsim/shared';
 import { api } from './api/client';
 import { withWake } from './api/wake';
 import type { CameraMode, RigApi } from './scene3d/CameraRig';
@@ -76,17 +81,37 @@ export function App() {
   const sim = useSimulation(network);
   const { phase, route, upload } = sim;
   const activeAlgorithm = route?.algorithm ?? sim.algorithm;
+  const [comparisonRoutes, setComparisonRoutes] = useState<RouteResponse[]>([]);
+  const [finishedComparison, setFinishedComparison] = useState<readonly RouteResponse[] | null>(null);
 
-  function compareRoutes() {
+  async function compareRoutes() {
+    // Reset old results
+    setFinishedComparison(null);
     const algorithms: RoutingAlgorithm[] = ['bfs', 'dijkstra', 'bgp'];
 
     // Capture the closures once so all three algorithms see the same network.
     const disabledNodeIds = [...sim.disabledNodeIds];
     const disabledLinkIds = [...sim.disabledLinkIds];
 
-    // TODO: Use each algorithm to build an api.route request.
-    // For now, log the inputs so you can verify the button reads the current settings.
-    console.log({ algorithms, disabledNodeIds, disabledLinkIds });
+    // Capture the bandwidth settings at the same time as the closures.
+    const linkBandwidthMbps = { ...sim.linkBandwidthMbps };
+
+    try {
+      const routes = await Promise.all(
+        algorithms.map((algorithm) =>
+          api.route({
+            algorithm,
+            disabledNodeIds,
+            disabledLinkIds,
+            ...(usesLinkCost(algorithm) ? { linkBandwidthMbps } : {}),
+          }),
+        ),
+      );
+
+      setComparisonRoutes(routes);
+    } catch (error) {
+      console.error('Route comparison failed', error);
+    }
   }
 
   const showPath = phase === 'driving' || phase === 'delivered' || phase === 'blocked';
@@ -203,6 +228,8 @@ export function App() {
                       cars={upload?.packets.cars ?? NO_CARS}
                       route={route}
                       timeline={sim.timeline}
+                      comparisonRoutes={comparisonRoutes}
+                      onComparisonFinished={setFinishedComparison}
                       clockRef={sim.clockRef}
                       visitedNodeIds={visitedNodeIds}
                       pathNodeIds={pathNodeIds}
@@ -299,6 +326,39 @@ export function App() {
               onReset={sim.reset}
               onSpeed={sim.setSpeed}
             />
+            <section className="card" aria-labelledby="route-comparison-heading">
+              <div className="card-head">
+                <h2 id="route-comparison-heading">Route comparison</h2>
+              </div>
+
+              <p className="hint small">
+                Race BFS, Dijkstra, and BGP on the same network. Each algorithm that finds
+                a route sends one car. Results appear when the last car arrives.
+              </p>
+
+              <button type="button" className="btn" onClick={compareRoutes}>
+                Compare routes
+              </button>
+              {comparisonRoutes.length > 0 && (finishedComparison === comparisonRoutes || no3d) && (
+                <table className="comparison-table">
+                  <caption>Race results</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Algorithm</th>
+                      <th scope="col">Hops</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparisonRoutes.map((result) => (
+                      <tr key={result.algorithm}>
+                        <th scope="row">{result.algorithm?.toUpperCase()}</th>
+                        <td>{result.status === 'routed' ? result.linkPath.length : 'No route'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
             <LiveNetwork
               onRoadPreview={setPreviewRoadId}
               onNodePreview={setPreviewNodeId}
@@ -322,9 +382,6 @@ export function App() {
               now={sim.elapsed}
               paused={sim.paused || sim.rerouting}
             />
-            <button type="button" onClick={compareRoutes}>
-              Compare routes
-            </button>
             <RouteCard
               live={sim.rerouteCount > 0}
               algorithm={sim.algorithm}
