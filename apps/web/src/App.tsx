@@ -330,7 +330,7 @@ export function App() {
             />
             <section className="card" aria-labelledby="route-comparison-heading">
               <div className="card-head">
-                <h2 id="route-comparison-heading">Route comparison</h2>
+                <h2 id="route-comparison-heading">Algorithm comparison</h2>
               </div>
 
               <p className="hint small">
