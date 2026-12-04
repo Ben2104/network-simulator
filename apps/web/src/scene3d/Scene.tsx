@@ -74,7 +74,6 @@ export const Scene = memo(function Scene(props: SceneProps) {
   const comparisonTipEl = useRef<HTMLDivElement>(null);
 
   const comparison = useMemo(() => {
-
     const routed = props.comparisonRoutes.filter((route) => route.status === 'routed');
 
     // Create one demo Car for each successful response in the same order as the routes.
@@ -104,9 +103,9 @@ export const Scene = memo(function Scene(props: SceneProps) {
   const comparisonPaths = useMemo(
     () =>
       comparison.timeline.plans.map((plan, index) => {
-      const laneOffset = (index - 1); // Offset for overlapping cars
-      return carPath(world, network, plan, laneOffset);
-    }),
+        const laneOffset = index - 1; // Offset for overlapping cars
+        return carPath(world, network, plan, laneOffset);
+      }),
     [comparison.timeline, world, network],
   );
 
@@ -330,15 +329,15 @@ export const Scene = memo(function Scene(props: SceneProps) {
           tipEl={tipEl}
         />
         {comparison.cars.length > 0 && (
-        <Cars
-          cars={comparison.cars}
-          paths={comparisonPaths}
-          world={world}
-          clockRef={comparisonClockRef}
-          hover={null}
-          onHover={() => {}}
-          tipEl={comparisonTipEl}
-        />
+          <Cars
+            cars={comparison.cars}
+            paths={comparisonPaths}
+            world={world}
+            clockRef={comparisonClockRef}
+            hover={null}
+            onHover={() => {}}
+            tipEl={comparisonTipEl}
+          />
         )}
         <LabelTracker items={labels} els={labelEls} />
 

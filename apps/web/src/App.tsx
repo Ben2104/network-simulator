@@ -82,7 +82,9 @@ export function App() {
   const { phase, route, upload } = sim;
   const activeAlgorithm = route?.algorithm ?? sim.algorithm;
   const [comparisonRoutes, setComparisonRoutes] = useState<RouteResponse[]>([]);
-  const [finishedComparison, setFinishedComparison] = useState<readonly RouteResponse[] | null>(null);
+  const [finishedComparison, setFinishedComparison] = useState<readonly RouteResponse[] | null>(
+    null,
+  );
 
   async function compareRoutes() {
     // Reset old results
@@ -332,8 +334,8 @@ export function App() {
               </div>
 
               <p className="hint small">
-                Race BFS, Dijkstra, and BGP on the same network. Each algorithm that finds
-                a route sends one car. Results appear when the last car arrives.
+                Race BFS, Dijkstra, and BGP on the same network. Each algorithm that finds a route
+                sends one car. Results appear when the last car arrives.
               </p>
 
               <button type="button" className="btn" onClick={compareRoutes}>

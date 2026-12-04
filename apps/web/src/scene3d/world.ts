@@ -276,6 +276,8 @@ export function carPath(
     tcum.push(tcum[i - 1]! + (cum[i]! - cum[i - 1]!) / ((speed[i - 1]! + speed[i]!) / 2));
   return {
     seq: plan.seq,
+    // Keep blocked cars parked at the sender when the renderer samples their pose.
+    blocked: plan.blocked,
     pts,
     cum,
     speed,
