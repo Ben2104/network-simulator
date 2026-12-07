@@ -8,6 +8,7 @@ import { registerErrorHandlers } from './errors.js';
 import { healthRoutes } from './routes/health.js';
 import { networkRoutes } from './routes/network.js';
 import { uploadRoutes } from './routes/upload.js';
+import { packetizeRoutes } from './routes/packetize.js';
 import { createDefaultNetwork } from './graph/topology.js';
 
 const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
@@ -49,6 +50,7 @@ export async function buildApp(opts: AppOptions = {}) {
     async (api) => {
       await api.register(healthRoutes);
       await api.register(networkRoutes, { network: opts.network ?? createDefaultNetwork() });
+      await api.register(packetizeRoutes);
       await api.register(uploadRoutes, { perMinute: opts.uploadsPerMinute });
     },
     { prefix: '/api' },

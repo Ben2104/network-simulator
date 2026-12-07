@@ -641,7 +641,7 @@ Live failure tests wait for the route response before checking the rendered upda
 | 2D SVG view                            | Removed; 3D is the only map                       |
 | West Coast topology, lat/lon, distance | Done; east desert corridor added (27 / 35)        |
 | `POST /api/upload` + drag-and-drop UI  | Done (size-based car plan)                        |
-| `/packetize`, `fromNodeId`             | To do (web packetizes client-side meanwhile)      |
+| `/packetize`, `fromNodeId`             | `/api/packetize` done; `fromNodeId` to do         |
 | `sim/` hook + timeline                 | Done (`useSimulation`, `timeline.ts`)             |
 | 3D scene, cars, camera                 | Done (Kenney cars and towns, primitive fallback)  |
 | E2E tests (Playwright, CI job `e2e`)   | Done                                              |
