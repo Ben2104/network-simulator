@@ -161,6 +161,8 @@ function ModelCar({
 /** Moves the DOM tooltip to a screen point (outside the component: it writes to the DOM). */
 function placeTip(tip: HTMLElement, x: number, y: number) {
   tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -120%)`;
+  // Shown only once positioned, so it never flashes at the canvas corner.
+  tip.classList.add('placed');
 }
 
 interface Props {
@@ -266,14 +268,15 @@ export const Cars = memo(function Cars(props: Props) {
       />
     ));
 
-  const bodyEvents = (car: Car, i: number) => ({
-    color: color(car.seq),
+  // Every visible part of a car (paint, windows, wheels) opens its tooltip, not only the paint.
+  const hoverEvents = (_car: Car, i: number) => ({
     onPointerOver: (e: { stopPropagation: () => void }) => {
       e.stopPropagation();
       onHover(i);
     },
     onPointerOut: () => onHover(null),
   });
+  const bodyEvents = (car: Car, i: number) => ({ color: color(car.seq), ...hoverEvents(car, i) });
 
   // Primitive hatchback: shown while the Kenney model loads and kept if it fails.
   const primitiveCar = (
@@ -286,12 +289,12 @@ export const Cars = memo(function Cars(props: Props) {
       <Instances limit={24} range={cars.length} frustumCulled={false}>
         <primitive object={geo.glass} attach="geometry" />
         <meshStandardMaterial color="#1e293b" roughness={0.15} metalness={0.6} />
-        {instances(1)}
+        {instances(1, hoverEvents)}
       </Instances>
       <Instances limit={24} range={cars.length} frustumCulled={false}>
         <primitive object={geo.wheels} attach="geometry" />
         <meshStandardMaterial color="#111827" roughness={0.8} />
-        {instances(2)}
+        {instances(2, hoverEvents)}
       </Instances>
       <Instances limit={24} range={cars.length} frustumCulled={false}>
         <primitive object={geo.lights} attach="geometry" />
@@ -318,12 +321,12 @@ export const Cars = memo(function Cars(props: Props) {
                 <Instances limit={24} range={cars.length} frustumCulled={false} castShadow>
                   <primitive object={m.trim} attach="geometry" />
                   <primitive object={m.material} attach="material" />
-                  {instances(1)}
+                  {instances(1, hoverEvents)}
                 </Instances>
                 <Instances limit={24} range={cars.length} frustumCulled={false}>
                   <primitive object={m.wheels} attach="geometry" />
                   <primitive object={m.material} attach="material" />
-                  {instances(2)}
+                  {instances(2, hoverEvents)}
                 </Instances>
               </>
             )}

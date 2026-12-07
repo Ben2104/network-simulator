@@ -733,7 +733,6 @@ textarea {
   pointer-events: none;
 }
 .scene3d .car-tip {
-  opacity: 1;
   z-index: 3;
 }
 .car-tip span {
@@ -752,6 +751,10 @@ textarea {
   top: 0;
   left: 0;
   opacity: 0;
+}
+/* The tip stays hidden until Cars places it over the hovered car (see placeTip). */
+.scene3d .car-tip.placed {
+  opacity: 1;
 }
 
 /* Upload */
