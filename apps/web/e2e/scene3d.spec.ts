@@ -91,3 +91,54 @@ test('falls back to primitives when the models fail to load', async ({ page }) =
   await expect(page.locator('.scene3d canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('hovering a car shows its tooltip', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await expect(page.locator('.scene3d canvas')).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel('Enter message or select sample').fill('hover me');
+  await page.getByRole('button', { name: 'Packetize message' }).click();
+  // Software WebGL on CI is slow; a faster search keeps the test within its time limit.
+  await page.getByRole('radio', { name: '2×' }).click();
+  await page
+    .getByRole('region', { name: 'Send and playback' })
+    .getByRole('button', { name: /Send/ })
+    .first()
+    .click();
+  await expect(page.locator('.state-chip')).toContainText('DRIVING', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Follow lead car' }).click();
+  await page.getByRole('button', { name: 'Pause' }).click();
+  // Let the follow camera settle on the paused car.
+  await page.waitForTimeout(3_000);
+  // Screen point of the car body, from the dev-only R3F state hook.
+  const point = await page.evaluate(() => {
+    type V = { x: number; y: number; project: (c: unknown) => V };
+    type O = { userData: Record<string, unknown>; getWorldPosition: (v: V) => V };
+    const s = (
+      window as unknown as {
+        __r3f: {
+          scene: { traverse: (f: (o: O) => void) => void };
+          camera: unknown;
+          gl: { domElement: HTMLCanvasElement };
+        };
+      }
+    ).__r3f;
+    let car: O | undefined;
+    s.scene.traverse((o) => {
+      if (!car && o.userData.packetCarId) car = o;
+    });
+    if (!car) return null;
+    const v = car
+      .getWorldPosition(
+        new (car as unknown as { position: { constructor: new () => V } }).position.constructor(),
+      )
+      .project(s.camera);
+    const r = s.gl.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+  });
+  expect(point).not.toBeNull();
+  await page.mouse.move(point!.x, point!.y);
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('Car #01');
+  await expect(tip).toHaveCSS('opacity', '1');
+});
