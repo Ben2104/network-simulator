@@ -187,6 +187,8 @@ export function RouteCard(props: {
   route: RouteResponse | null;
   visitedCount: number;
   apiError: string | null;
+  /** BFS traffic split: how many groups use the card route versus nearby alternates. */
+  split?: { primary: number; alternate: number; routes: number } | null;
 }) {
   const { phase, route, network } = props;
   const algorithm = route?.algorithm ?? props.algorithm;
@@ -285,6 +287,14 @@ export function RouteCard(props: {
               : `Ready to calculate route. ${name} will find the ${{ bfs: 'fewest hops', dijkstra: 'lowest total cost', bgp: 'policy-preferred AS path' }[algorithm]} between CSULB and US-West Data Center.`}
           </p>
         </div>
+      )}
+      {route?.status === 'routed' && done && props.split && props.split.alternate > 0 && (
+        <p className="hint small" aria-label="Packet route split">
+          <strong>Multi-path BFS:</strong> {props.split.primary} group
+          {props.split.primary === 1 ? '' : 's'} follow this fewest-hop route;{' '}
+          {props.split.alternate} split across {props.split.routes} nearby alternate path
+          {props.split.routes === 1 ? '' : 's'}.
+        </p>
       )}
       {route?.status === 'routed' && done && (
         <>

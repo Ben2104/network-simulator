@@ -24,7 +24,7 @@ shared TypeBox contract · npm workspaces · Render (API) · Vercel (web).
 
 Select **Dijkstra**, then use **Live network → Roads → Edit** to choose **10 / 100 / 1000 Mbps**.
 Cost is `1000 / Mbps`. BFS ignores these costs; Dijkstra minimizes their total. Edit between
-transfers and press Send again to compare routes. Both algorithms send every group along their selected route. BFS hides bandwidth/cost controls;
+transfers and press Send again to compare routes. Dijkstra sends every group along its selected route; in BFS mode most groups follow the fewest-hop answer and the rest split across nearby alternates. BFS hides bandwidth/cost controls;
 Dijkstra shows them. Switching modes preserves stored Dijkstra bandwidth settings. These settings affect path selection, not animation speed or measured network latency.
 
 Select **BGP** to route through six invented Autonomous Systems instead. Business policy decides
@@ -95,8 +95,9 @@ See **[docs/architecture.md](docs/architecture.md)** for diagrams, design decisi
 contract, error codes, limits, config, and deployment details. Summary:
 
 - **Two steps.** Upload (`/upload`, ≤ 10 MB) or a preset splits the file into cars by size:
-  10 MB fills 24 cars, smaller files proportionally fewer. Send → `/route` runs BFS,
-  then search animation, then every group follows the route selected by BFS, Dijkstra or BGP.
+  10 MB fills 30 cars, smaller files proportionally fewer. Send → `/route` runs BFS,
+  then search animation, then cars drive. In BFS mode most groups follow the fewest-hop route
+  and the rest split across nearby alternates; Dijkstra and BGP keep every group on their route.
 - **Stateless API.** Server holds one fixed topology. Browser holds cars and playback state.
   Survives Render restarts; concurrent users do not collide.
 - **BFS = fewest hops,** not shortest distance. Topology is designed so fewest-hop routes look
@@ -104,7 +105,7 @@ contract, error codes, limits, config, and deployment details. Summary:
 - **One contract.** `packages/shared` TypeBox schemas drive Fastify validation _and_ TS types in
   both apps.
 - **Pure algorithms.** `apps/server/src/graph/` has no HTTP code; tested directly.
-- **Deterministic.** Fixed topology, sorted neighbor order. Same input → same BFS route, every demo. Every group follows the route returned by the selected algorithm. Cars leave at varied gaps and speeds.
+- **Deterministic.** Fixed topology, sorted neighbor order. Same input → same BFS route, every demo. Dijkstra and BGP keep every group on the returned route; BFS sends 70% along the fewest-hop answer and the rest across nearby alternates. Cars leave at varied gaps and speeds.
 - **3D.** React Three Fiber scene driven by one pure timeline; without WebGL the map explains why
   and the sidebar still works.
 

@@ -13,7 +13,7 @@ describe('LIMITS', () => {
   it('holds the v2 contract values', () => {
     expect(LIMITS).toMatchObject({
       packetSizeBytes: 1500,
-      maxCars: 24,
+      maxCars: 30,
       messageMaxLength: 140,
       fileNameMaxLength: 255,
       fileMaxBytes: 10_000_000,

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('uploading a 5 MB file splits it into 12 cars and verifies the hash', async ({ page }) => {
+test('uploading a 5 MB file splits it into 15 cars and verifies the hash', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('upload-input').setInputFiles({
     name: 'lecture slides.pdf',
@@ -12,10 +12,10 @@ test('uploading a 5 MB file splits it into 12 cars and verifies the hash', async
       timeout: 30_000,
     },
   );
-  await expect(page.getByText('3,334 packets in 12 cars')).toBeAttached();
+  await expect(page.getByText('3,334 packets in 15 cars')).toBeAttached();
   await expect(page.getByText(/Verified in Oregon/)).toBeVisible();
-  await expect(page.getByRole('img', { name: '12 of 24 cars used' })).toBeVisible();
-  await expect(page.getByText('client · 12 groups at sender')).toBeAttached();
+  await expect(page.getByRole('img', { name: '15 of 30 cars used' })).toBeVisible();
+  await expect(page.getByText('client · 15 groups at sender')).toBeAttached();
 });
 
 test('a file over 10 MB is refused before upload', async ({ page }) => {

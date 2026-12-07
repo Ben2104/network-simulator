@@ -2,12 +2,12 @@ import { LIMITS } from './limits.js';
 import type { Car, PacketizeResponse } from './schemas.js';
 
 /**
- * Bytes one car carries before another car is needed: the 10 MB limit spread over 24 cars
- * (≈ 416,667 B). A file at the limit fills all 24 cars; smaller files use proportionally fewer.
+ * Bytes one car carries before another car is needed: the 10 MB limit spread over 30 cars
+ * (≈ 333,333 B). A file at the limit fills all 30 cars; smaller files use proportionally fewer.
  */
 export const BYTES_PER_CAR = LIMITS.fileMaxBytes / LIMITS.maxCars;
 
-/** Number of cars for a transfer of `totalBytes`: ceil(size / BYTES_PER_CAR), clamped to 1–24. */
+/** Number of cars for a transfer of `totalBytes`: ceil(size / BYTES_PER_CAR), clamped to 1–30. */
 export function carCountFor(totalBytes: number): number {
   return Math.min(LIMITS.maxCars, Math.max(1, Math.ceil(totalBytes / BYTES_PER_CAR)));
 }

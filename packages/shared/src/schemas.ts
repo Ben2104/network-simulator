@@ -141,7 +141,7 @@ export const UploadResponseSchema = Type.Object({
   packetCount: Type.Integer({ minimum: 1 }),
   carCount: Type.Integer({ minimum: 1 }),
   cars: Type.Array(CarSchema),
-  /** One-line summary, e.g. "essay.pdf is 1.05 MB (under the 10 MB limit): 700 packets in 3 cars." */
+  /** One-line summary, e.g. "essay.pdf is 1.05 MB (under the 10 MB limit): 700 packets in 4 cars." */
   summary: Type.String(),
 });
 

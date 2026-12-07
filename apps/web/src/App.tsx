@@ -144,6 +144,30 @@ export function App() {
     [route, sim.visitedCount],
   );
 
+  // BFS deliberately splits most groups onto the fewest-hop route and the rest onto nearby
+  // alternates. Tell the reader how the transfer was divided instead of implying one path only.
+  const routeSplit = useMemo(() => {
+    if (
+      !sim.timeline ||
+      !route ||
+      route.status !== 'routed' ||
+      activeAlgorithm !== 'bfs' ||
+      sim.rerouteCount > 0
+    )
+      return null;
+    const primary = route.linkPath.join('|');
+    let primaryCount = 0;
+    const alternates = new Set<string>();
+    for (const plan of sim.timeline.plans) {
+      if (plan.blocked) continue;
+      const key = plan.route.linkIds.join('|');
+      if (key === primary) primaryCount++;
+      else alternates.add(key);
+    }
+    const alternate = sim.timeline.plans.filter((p) => !p.blocked).length - primaryCount;
+    return alternate > 0 ? { primary: primaryCount, alternate, routes: alternates.size } : null;
+  }, [sim.timeline, sim.rerouteCount, route, activeAlgorithm]);
+
   const carTotal = upload?.packets.cars.length ?? 0;
   const copy = describePhase({
     phase: loadError ? 'error' : phase,
@@ -392,6 +416,7 @@ export function App() {
               route={route}
               visitedCount={sim.visitedCount}
               apiError={sim.apiError}
+              split={routeSplit}
             />
           </aside>
         )}

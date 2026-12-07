@@ -282,8 +282,8 @@ describe('progress-aware live failures and restoration', () => {
     expect(next.plans[0]!.arriveAt).toBe(0.5);
   });
 
-  it('handles all 24 groups losing every path and restores them without losing or double-counting IDs', () => {
-    const cars = Array.from({ length: 24 }, (_, seq) => ({ ...car, id: `car-${seq}`, seq }));
+  it('handles all 30 groups losing every path and restores them without losing or double-counting IDs', () => {
+    const cars = Array.from({ length: 30 }, (_, seq) => ({ ...car, id: `car-${seq}`, seq }));
     const tl = buildTimeline(
       cars,
       cars.map((_, i) => route(i % 2 ? coast : inland)),
@@ -308,11 +308,11 @@ describe('progress-aware live failures and restoration', () => {
       expect(pose.z).toBeCloseTo(lotSlot(world.client, p.seq).slot.z);
     }
     const restored = retryTimeline(network, blocked, 2, empty, empty, answer(coast), pos);
-    expect(new Set(restored.plans.map((p) => p.carId)).size).toBe(24);
-    expect(transferTiming(restored, restored.end).arrived).toBe(24);
+    expect(new Set(restored.plans.map((p) => p.carId)).size).toBe(30);
+    expect(transferTiming(restored, restored.end).arrived).toBe(30);
     expect(
       restored.plans.map((p) => poseAt(carPath(world, network, p), restored.end).status),
-    ).toEqual(Array(24).fill('arrived'));
+    ).toEqual(Array(30).fill('arrived'));
   });
 
   it('an initially disconnected send has a blocked plan and matching rendered status for every group', () => {

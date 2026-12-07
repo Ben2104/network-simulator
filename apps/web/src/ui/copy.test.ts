@@ -9,7 +9,7 @@ const base: CopyInput = {
   hops: 9,
   visitedCount: 19,
   stationCount: 19,
-  cars: { total: 24, atSender: 0, onRoad: 0, atDestination: 24 },
+  cars: { total: 4, atSender: 0, onRoad: 0, atDestination: 4 },
   paused: false,
 };
 
@@ -17,12 +17,12 @@ describe('describePhase', () => {
   it('matches the design copy for delivered', () => {
     const c = describePhase(base);
     expect(c.banner).toBe('Delivered via 9 hops');
-    expect(c.footer).toBe('Delivered · 24 / 24 cars at US-West Data Center, Oregon');
+    expect(c.footer).toBe('Delivered · 4 / 4 cars at US-West Data Center, Oregon');
   });
 
   it('formats the loaded banner with grouped numbers', () => {
-    const c = describePhase({ ...base, phase: 'loaded', cars: countCars(24, []) });
-    expect(c.banner).toContain('(1,048,576 B) · 700 packets prepared into 24 packet cars');
+    const c = describePhase({ ...base, phase: 'loaded', cars: countCars(4, []) });
+    expect(c.banner).toContain('(1,048,576 B) · 700 packets prepared into 4 packet cars');
   });
 
   it('describes Dijkstra search and cost without claiming it is BFS or measured latency', () => {

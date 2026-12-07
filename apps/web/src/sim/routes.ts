@@ -114,3 +114,37 @@ export function assignRoutes(
     return routes[routes.length - 1]!;
   });
 }
+
+/**
+ * Like `assignRoutes`, but a route is removed from the pool once picked, so the first pass gives
+ * as many distinct alternate paths as there are cars. When there are more cars than routes the
+ * full pool is reused. This makes a transfer visibly split across several corridors instead of
+ * piling most wanderers onto the single highest-weight route.
+ */
+export function assignDistinctRoutes(
+  routes: readonly Route[],
+  carCount: number,
+  rng: () => number,
+  weights?: readonly number[],
+): Route[] {
+  if (routes.length === 0 || carCount <= 0) return [];
+  const full = routes.map((route, i) => ({ route, weight: Math.max(0, weights?.[i] ?? 1) }));
+  const usable = full.some((r) => r.weight > 0)
+    ? full.filter((r) => r.weight > 0)
+    : full.map((r) => ({ ...r, weight: 1 }));
+  let pool = usable.map((r) => ({ ...r }));
+  const picked: Route[] = [];
+  while (picked.length < carCount) {
+    if (pool.length === 0) pool = usable.map((r) => ({ ...r }));
+    const total = pool.reduce((s, r) => s + r.weight, 0);
+    let roll = rng() * total;
+    let index = 0;
+    while (index < pool.length - 1 && roll >= pool[index]!.weight) {
+      roll -= pool[index]!.weight;
+      index++;
+    }
+    picked.push(pool[index]!.route);
+    pool.splice(index, 1);
+  }
+  return picked;
+}

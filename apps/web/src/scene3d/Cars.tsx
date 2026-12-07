@@ -15,7 +15,7 @@ import {
   type Object3D,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { Car } from '@netsim/shared';
+import { LIMITS, type Car } from '@netsim/shared';
 import { ModelOr, modelUrl } from './models';
 import { CAR_COLORS, C } from './palette';
 import { parkedPose, poseAt, type CarPath, type Pose, type World } from './world';
@@ -24,6 +24,8 @@ import { parkedPose, poseAt, type CarPath, type Pose, type World } from './world
 export const CAR_Y = 0.1;
 /** Index of the wheels in the per-part instance refs (body, glass, wheels, lights). */
 const WHEELS = 2;
+/** Instance capacity for the largest possible transfer. */
+const MAX_CARS = LIMITS.maxCars;
 /** Car length in world units; the Kenney model is scaled to match the primitive hatchback. */
 const CAR_LENGTH = 2.4;
 /** Kenney Car Kit sedan. Every car shares it so each part stays one `<Instances>` draw call. */
@@ -178,7 +180,7 @@ interface Props {
 type Ref = Object3D | null;
 
 /**
- * Up to 24 packet cars. Each part (body, glass, wheels, lights, beacon) is one drei `<Instances>`
+ * Up to 30 packet cars. Each part (body, glass, wheels, lights, beacon) is one drei `<Instances>`
  * draw call. `useFrame` reads the sim clock and moves instances through refs; no React state is set
  * per frame. Beacons float above each car on a stalk and grow with camera distance so cars stay
  * visible in the overview; driving cars also get a pulsing ground halo in their colour.
@@ -278,22 +280,22 @@ export const Cars = memo(function Cars(props: Props) {
   // Primitive hatchback: shown while the Kenney model loads and kept if it fails.
   const primitiveCar = (
     <>
-      <Instances limit={24} range={cars.length} frustumCulled={false} castShadow>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false} castShadow>
         <primitive object={geo.body} attach="geometry" />
         <meshStandardMaterial roughness={0.35} metalness={0.25} />
         {instances(0, bodyEvents)}
       </Instances>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.glass} attach="geometry" />
         <meshStandardMaterial color="#1e293b" roughness={0.15} metalness={0.6} />
         {instances(1)}
       </Instances>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.wheels} attach="geometry" />
         <meshStandardMaterial color="#111827" roughness={0.8} />
         {instances(2)}
       </Instances>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.lights} attach="geometry" />
         <meshBasicMaterial vertexColors toneMapped={false} />
         {instances(3)}
@@ -310,17 +312,17 @@ export const Cars = memo(function Cars(props: Props) {
             render={(m) => (
               <>
                 {/* Paint in the car's colour; trim and wheels keep the kit's palette texture. */}
-                <Instances limit={24} range={cars.length} frustumCulled={false} castShadow>
+                <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false} castShadow>
                   <primitive object={m.paint} attach="geometry" />
                   <meshStandardMaterial roughness={0.35} metalness={0.25} />
                   {instances(0, bodyEvents)}
                 </Instances>
-                <Instances limit={24} range={cars.length} frustumCulled={false} castShadow>
+                <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false} castShadow>
                   <primitive object={m.trim} attach="geometry" />
                   <primitive object={m.material} attach="material" />
                   {instances(1)}
                 </Instances>
-                <Instances limit={24} range={cars.length} frustumCulled={false}>
+                <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
                   <primitive object={m.wheels} attach="geometry" />
                   <primitive object={m.material} attach="material" />
                   {instances(2)}
@@ -330,7 +332,7 @@ export const Cars = memo(function Cars(props: Props) {
           />
         )}
       </ModelOr>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.stalk} attach="geometry" />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.7} toneMapped={false} />
         {cars.map((car, i) => (
@@ -342,7 +344,7 @@ export const Cars = memo(function Cars(props: Props) {
           />
         ))}
       </Instances>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.halo} attach="geometry" />
         <meshBasicMaterial transparent opacity={0.8} depthWrite={false} toneMapped={false} />
         {cars.map((car, i) => (
@@ -355,7 +357,7 @@ export const Cars = memo(function Cars(props: Props) {
           />
         ))}
       </Instances>
-      <Instances limit={24} range={cars.length} frustumCulled={false}>
+      <Instances limit={MAX_CARS} range={cars.length} frustumCulled={false}>
         <primitive object={geo.beacon} attach="geometry" />
         <meshBasicMaterial toneMapped={false} />
         {cars.map((car, i) => (

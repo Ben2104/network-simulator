@@ -2,3 +2,6 @@ dist
 coverage
 node_modules
 package-lock.json
+# Agent harness files: skills, worktrees and workflow scripts kept outside the app source.
+.claude
+.agents

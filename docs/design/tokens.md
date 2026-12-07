@@ -113,7 +113,7 @@ Fonts used: Inter (Regular, Medium, Semi Bold); JetBrains Mono Regular only for 
 Both frames:
 
 - #7 Removed invented metrics (egress, integrity, latency, throughput, velocity, step N/82,
-  auto-heal, diagnostic log). Only real facts remain: 1,048,576 B, 700 packets, 24 cars, hop count.
+  auto-heal, diagnostic log). Only real facts remain: 1,048,576 B, 700 packets, 4 cars, hop count.
 - #8 Map fills the left canvas (864×804). Right column reflows; Network Status is above the fold.
 - #9 Screen-aligned labels with collision-checked placement, no rotated iso text. Camera chip, zoom
   controls and compass are overlays in reserved zones.
@@ -128,9 +128,9 @@ Both frames:
 
 `v2 · Rerouted (delivered, Oakland offline)` (`4:31`, renamed from "Broken Station (between sends)"):
 
-- #1 After-send state (BFS runs only on Send): 24 cars parked at the Oregon destination lot, CSULB
+- #1 After-send state (BFS runs only on Send): 4 cars parked at the Oregon destination lot, CSULB
   lot empty, no halted cars. Banner (success, check icon): "Delivered via 9 hops, avoiding offline
-  Oakland". Footer: "Delivered · 24 / 24 cars at US-West Data Center, Oregon".
+  Oakland". Footer: "Delivered · 4 / 4 cars at US-West Data Center, Oregon".
 - Oakland stays offline (x icon, "Oakland — offline" label, dashed `danger` roads). Route:
   `csulb → lb-isp → la-wilshire → bakersfield → fresno → sacramento → reno → klamath-falls → bend →
 oregon-dc` (9 hops).

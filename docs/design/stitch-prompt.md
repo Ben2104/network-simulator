@@ -22,7 +22,7 @@ MAIN SCREEN LAYOUT (desktop):
 - Right sidebar (30%), stacked cards:
   1. "Your file" card: drag-and-drop file zone OR a short text message input (140 chars,
      with counter), and a primary "Submit" button. After submit, show a summary:
-     "essay.pdf · 1.0 MB → 700 packets → 24 cars" with small car icons.
+     "essay.pdf · 1.0 MB → 700 packets → 4 cars" with small car icons.
   2. "Send" card: large primary "Send" button (disabled until a file is submitted),
      playback controls (pause/resume, speed 0.5x/1x/2x, skip search).
   3. "BFS search" card: current queue as chips, numbered visit list with hop depth
@@ -30,11 +30,11 @@ MAIN SCREEN LAYOUT (desktop):
      hop count.
   4. "Network status" card: list of broken stations/roads with "Restore" buttons and a
      "Reset network" secondary button.
-- Bottom status banner: progress "18 / 24 cars arrived" with a progress bar.
+- Bottom status banner: progress "18 / 30 cars arrived" with a progress bar.
 
 STATES TO DESIGN (separate frames):
 1. Idle: empty map, file card prompting to choose a file.
-2. Loaded: 24 cars parked in the CSULB lot, Send enabled.
+2. Loaded: 4 cars parked in the CSULB lot, Send enabled.
 3. Searching: stations lighting up in expanding rings (blue glow) in BFS order, the BFS card
    updating.
 4. Driving: chosen route highlighted amber, other roads dimmed, cars in motion along the route.

@@ -40,12 +40,12 @@ describe('POST /api/upload', () => {
     expect(Date.parse(body.receivedAt)).not.toBeNaN();
   });
 
-  it('a file at the 10 MB limit fills 24 cars', async () => {
+  it('a file at the 10 MB limit fills 30 cars', async () => {
     const res = await upload(Buffer.alloc(LIMITS.uploadMaxBytes, 7));
     expect(res.statusCode).toBe(200);
     const body = res.json<UploadResponse>();
-    expect(body.carCount).toBe(24);
-    expect(body.cars).toHaveLength(24);
+    expect(body.carCount).toBe(30);
+    expect(body.cars).toHaveLength(30);
     expect(body.packetCount).toBe(6667);
     expect(body.cars.reduce((s, c) => s + c.bytes, 0)).toBe(LIMITS.uploadMaxBytes);
     expect(body.fileName).toBeNull();
@@ -53,7 +53,7 @@ describe('POST /api/upload', () => {
 
   it('smaller files get proportionally fewer cars', async () => {
     const res = await upload(Buffer.alloc(5_000_000));
-    expect(res.json<UploadResponse>().carCount).toBe(12);
+    expect(res.json<UploadResponse>().carCount).toBe(15);
   });
 
   it('rejects a body over 10 MB with 413 PAYLOAD_TOO_LARGE', async () => {

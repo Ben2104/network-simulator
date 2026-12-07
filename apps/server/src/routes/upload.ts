@@ -74,7 +74,7 @@ function fileNameFrom(header: string | string[] | undefined): string | null {
 /**
  * `POST /api/upload`: streams raw bytes into SHA-256 and a byte counter, then discards them (no
  * disk, no database, no logging of contents or file name). Replies with the measured size and the
- * car plan for that size: 10 MB fills 24 cars, smaller files proportionally fewer.
+ * car plan for that size: 10 MB fills 30 cars, smaller files proportionally fewer.
  */
 export const uploadRoutes: FastifyPluginAsync<UploadRoutesOptions> = async (app, opts) => {
   await app.register(rateLimit, {

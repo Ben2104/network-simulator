@@ -31,7 +31,7 @@ function SlotLines() {
         </mesh>
       ))}
       {/* Aisle arrows: a dashed line pointing into the lot. */}
-      {Array.from({ length: 6 }, (_, i) => (
+      {Array.from({ length: 8 }, (_, i) => (
         <mesh
           key={`a${i}`}
           position={[-LOT_LENGTH / 2 + LOT.entry + 1 + i * 3.4, 0.33, 0]}

@@ -36,7 +36,7 @@ const ROAD_BOW = 0.05;
 
 /** Parking lot: one central aisle running east from the gate, a row of slots either side. */
 export const LOT = {
-  slotsPerRow: 12,
+  slotsPerRow: 15,
   slotPitch: 1.7,
   /** Gap between the gate (the station position) and the first slot. */
   entry: 3,
@@ -117,7 +117,7 @@ export function buildWorld(network: Network): World {
 }
 
 /**
- * Slot `seq` (0–23). Even seq parks north of the aisle, odd south, nearest the gate first. Returns
+ * Slot `seq` (0–29). Even seq parks north of the aisle, odd south, nearest the gate first. Returns
  * the slot centre and the aisle point in front of it.
  */
 export function lotSlot(lot: Lot, seq: number): { slot: Vec2; aisle: Vec2 } {

@@ -35,8 +35,8 @@ test('3D canvas mounts, is non-blank and runs Submit → Send', async ({ page })
 
   await page.getByRole('button', { name: 'Presets' }).click();
   await page.getByRole('button', { name: /essay\.pdf/ }).click();
-  // 1 MiB → 3 cars under the size-based plan (10 MB fills 24).
-  await expect(page.getByText('client · 3 groups at sender')).toBeAttached();
+  // 1 MiB → 4 cars under the size-based plan (10 MB fills 30).
+  await expect(page.getByText('client · 4 groups at sender')).toBeAttached();
   await page.getByRole('radio', { name: '2×' }).click();
   await page.getByRole('button', { name: /Send/ }).first().click();
   await expect(page.getByText('STATE:')).toContainText(/SEARCHING|DRIVING|DELIVERED/, {
@@ -81,7 +81,7 @@ test('falls back to primitives when the models fail to load', async ({ page }) =
 
   await page.getByRole('button', { name: 'Presets' }).click();
   await page.getByRole('button', { name: /lecture\.mp4/ }).click();
-  await expect(page.getByText('client · 24 groups at sender')).toBeAttached();
+  await expect(page.getByText('client · 30 groups at sender')).toBeAttached();
   await page.getByRole('radio', { name: '2×' }).click();
   await page.getByRole('button', { name: /Send/ }).first().click();
   await expect(page.getByText('STATE:')).toContainText(/SEARCHING|DRIVING|DELIVERED/, {

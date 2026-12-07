@@ -17,17 +17,17 @@ describe('packetize (matches the architecture.md examples)', () => {
     expect(r.cars).toHaveLength(1);
   });
 
-  it('1 MiB → 700 packets in 3 cars', () => {
+  it('1 MiB → 700 packets in 4 cars', () => {
     const r = packetize(file(1_048_576));
     expect(r.packetCount).toBe(700);
-    expect(r.cars.map((c) => c.lastPacket - c.firstPacket + 1)).toEqual([234, 233, 233]);
+    expect(r.cars.map((c) => c.lastPacket - c.firstPacket + 1)).toEqual([175, 175, 175, 175]);
   });
 
-  it('5 MB → 12 cars', () => {
-    expect(packetize(file(5_000_000)).cars).toHaveLength(12);
+  it('5 MB → 15 cars', () => {
+    expect(packetize(file(5_000_000)).cars).toHaveLength(15);
   });
 
-  it('10 MB (the limit) → 6,667 packets in 24 cars; car bytes sum to the total', () => {
+  it('10 MB (the limit) → 6,667 packets in 30 cars; car bytes sum to the total', () => {
     const r = packetize(file(LIMITS.fileMaxBytes));
     expect(r.packetCount).toBe(6667);
     expect(r.cars).toHaveLength(LIMITS.maxCars);
