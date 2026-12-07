@@ -93,16 +93,19 @@ test('falls back to primitives when the models fail to load', async ({ page }) =
 });
 
 test('hovering a car shows its tooltip', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto('/');
   await expect(page.locator('.scene3d canvas')).toBeVisible({ timeout: 30_000 });
   await page.getByLabel('Enter message or select sample').fill('hover me');
   await page.getByRole('button', { name: 'Packetize message' }).click();
+  // Software WebGL on CI is slow; a faster search keeps the test within its time limit.
+  await page.getByRole('radio', { name: '2×' }).click();
   await page
     .getByRole('region', { name: 'Send and playback' })
     .getByRole('button', { name: /Send/ })
     .first()
     .click();
-  await expect(page.locator('.state-chip')).toContainText('DRIVING', { timeout: 30_000 });
+  await expect(page.locator('.state-chip')).toContainText('DRIVING', { timeout: 60_000 });
   await page.getByRole('button', { name: 'Follow lead car' }).click();
   await page.getByRole('button', { name: 'Pause' }).click();
   // Let the follow camera settle on the paused car.
