@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import {
   asnOf,
@@ -8,7 +8,7 @@ import {
   type RouteResponse,
   type RoutingAlgorithm,
 } from '@netsim/shared';
-import { BFS_STEP_SEC, carStatus, type Timeline } from '../sim/timeline';
+import { BFS_STEP_SEC, buildTimeline, carStatus, type Timeline } from '../sim/timeline';
 import type { Phase } from '../sim/useSimulation';
 import { CameraRig, type CameraMode, type RigApi } from './CameraRig';
 import { Cars } from './Cars';
@@ -34,6 +34,8 @@ export interface SceneProps {
   counts: { waiting: number; blocked: number; arrived: number };
   cars: readonly Car[];
   route: RouteResponse | null;
+  comparisonRoutes: readonly RouteResponse[];
+  onComparisonFinished: (routes: readonly RouteResponse[]) => void;
   /** Selected mode; BGP labels each station with its illustrative AS. */
   algorithm: RoutingAlgorithm;
   timeline: Timeline | null;
@@ -52,6 +54,7 @@ export interface SceneProps {
  */
 export const Scene = memo(function Scene(props: SceneProps) {
   const { network, route, timeline, clockRef, phase } = props;
+  const { comparisonRoutes, onComparisonFinished } = props;
   const world = useMemo(() => buildWorld(network), [network]);
   const previewNodePos = props.previewNodeId ? world.pos.get(props.previewNodeId) : null;
   const lots = useMemo(() => [world.client, world.server], [world]);
@@ -66,6 +69,75 @@ export const Scene = memo(function Scene(props: SceneProps) {
     () => (timeline ? timeline.plans.map((p) => carPath(world, network, p)) : null),
     [timeline, world, network],
   );
+
+  const comparisonClockRef = useRef(0);
+  const comparisonTipEl = useRef<HTMLDivElement>(null);
+
+  const comparison = useMemo(() => {
+    const routed = props.comparisonRoutes.filter((route) => route.status === 'routed');
+
+    // Create one demo Car for each successful response in the same order as the routes.
+    const cars: Car[] = routed.map((route, index) => ({
+      id: `compare-${route.algorithm}`,
+      seq: index,
+      firstPacket: 0,
+      lastPacket: 0,
+      bytes: 1,
+    }));
+
+    const routes = routed.map((route) => ({
+      nodeIds: route.path,
+      linkIds: route.linkPath,
+    }));
+
+    // The timeline uses x/y map coordinates. In the 3D scene, z is the map's second axis.
+    const positions = new Map(Array.from(world.pos, ([id, { x, z }]) => [id, { x, y: z }]));
+
+    return {
+      cars,
+      timeline: buildTimeline(cars, routes, positions, 0, undefined, 0),
+    };
+  }, [props.comparisonRoutes, world]);
+
+  // Convert each timed plan into the 3D road path that Cars can follow.
+  const comparisonPaths = useMemo(
+    () =>
+      comparison.timeline.plans.map((plan, index) => {
+        const laneOffset = index - 1; // Offset for overlapping cars
+        return carPath(world, network, plan, laneOffset);
+      }),
+    [comparison.timeline, world, network],
+  );
+
+  useEffect(() => {
+    // Start from zero whenever a new comparison timeline arrives.
+    comparisonClockRef.current = 0;
+    const { end } = comparison.timeline;
+    if (end <= 0) {
+      // A completed request with no reachable routes has no cars to wait for.
+      if (comparisonRoutes.length > 0) {
+        onComparisonFinished(comparisonRoutes);
+      }
+      return;
+    }
+
+    const startedAt = performance.now();
+    let frameId = requestAnimationFrame(tick);
+
+    function tick(now: number) {
+      // The browser gives us milliseconds. The timeline expects seconds.
+      comparisonClockRef.current = Math.min((now - startedAt) / 1000, end);
+
+      if (comparisonClockRef.current < end) {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        onComparisonFinished(comparisonRoutes);
+      }
+    }
+
+    // Stop the previous clock when another comparison starts or the scene closes.
+    return () => cancelAnimationFrame(frameId);
+  }, [comparison.timeline, comparisonRoutes, onComparisonFinished]);
 
   const visit = useMemo(() => {
     const m = new Map<string, { at: number; depth: number }>();
@@ -185,6 +257,7 @@ export const Scene = memo(function Scene(props: SceneProps) {
         gl={{ antialias: true, logarithmicDepthBuffer: true, preserveDrawingBuffer: true }}
         aria-label="3D West Coast network map"
         data-testid="scene3d"
+        data-comparison-car-count={comparison.timeline.plans.length}
         onCreated={(state) => {
           // Dev-only hook for debugging and the E2E smoke test.
           if (import.meta.env.DEV) (window as unknown as { __r3f?: unknown }).__r3f = state;
@@ -255,6 +328,17 @@ export const Scene = memo(function Scene(props: SceneProps) {
           onHover={setHover}
           tipEl={tipEl}
         />
+        {comparison.cars.length > 0 && (
+          <Cars
+            cars={comparison.cars}
+            paths={comparisonPaths}
+            world={world}
+            clockRef={comparisonClockRef}
+            hover={null}
+            onHover={() => {}}
+            tipEl={comparisonTipEl}
+          />
+        )}
         <LabelTracker items={labels} els={labelEls} />
 
         <CameraRig

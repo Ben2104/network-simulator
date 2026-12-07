@@ -243,20 +243,12 @@ function offsetLine(pts: Vec2[], offset: number): Vec2[] {
  * reversed when driven target → source) → Oregon gate → aisle → slot. Times come straight from the
  * shared timeline, so 3D and 2D cars leave and arrive together.
  */
-export function carPath(world: World, network: Network, plan: CarPlan): CarPath {
-  if (plan.blocked) {
-    const at = lotSlot(world.client, plan.seq).slot;
-    return {
-      seq: plan.seq,
-      pts: [at, at],
-      cum: [0, 0],
-      speed: [1, 1],
-      tcum: [0, 0],
-      departAt: plan.departAt,
-      arriveAt: plan.arriveAt,
-      blocked: true,
-    };
-  }
+export function carPath(
+  world: World,
+  network: Network,
+  plan: CarPlan,
+  laneOffset = LANE_OFFSET,
+): CarPath {
   const previous = plan.handoff ? carPath(world, network, plan.handoff.plan) : undefined;
   const fromIndex = plan.handoff?.nodeIndex ?? 0;
   const linkById = new Map(network.links.map((l) => [l.id, l]));
@@ -272,7 +264,7 @@ export function carPath(world: World, network: Network, plan: CarPlan): CarPath 
   const end = lotSlot(world.server, plan.seq);
   const pts = smoothCorners([
     ...(previous && plan.handoff ? [poseAt(previous, plan.handoff.at)] : [start.slot, start.aisle]),
-    ...offsetLine(road, LANE_OFFSET),
+    ...offsetLine(road, laneOffset),
     end.aisle,
     end.slot,
   ]);
@@ -284,6 +276,8 @@ export function carPath(world: World, network: Network, plan: CarPlan): CarPath 
     tcum.push(tcum[i - 1]! + (cum[i]! - cum[i - 1]!) / ((speed[i - 1]! + speed[i]!) / 2));
   return {
     seq: plan.seq,
+    // Keep blocked cars parked at the sender when the renderer samples their pose.
+    blocked: plan.blocked,
     pts,
     cum,
     speed,
