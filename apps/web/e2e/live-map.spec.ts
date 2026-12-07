@@ -78,17 +78,23 @@ test('groups past a failed router finish while later groups block, with rendered
     .toBe(true);
   const delivered = await page.evaluate(() => {
     const debug = (window as Window & { __packetHighway?: SimulationDebug }).__packetHighway!;
-    const firstPass = Math.min(
-      ...debug.plans.map((p) => p.nodeTimes![p.route.nodeIds.indexOf('san-jose')]!),
-    );
-    const now = firstPass + 0.01;
+    // Cars on alternate BFS paths may skip San Jose, so count a group as safe only once it has
+    // passed every station this scenario turns off on its own route.
+    const cut = ['san-jose', 'sacramento', 'winnemucca'];
+    const lead = debug.plans[0]!;
+    const leadPass = lead.nodeTimes![lead.route.nodeIds.indexOf('san-jose')]!;
+    const now = leadPass + 0.01;
     debug.seek(now);
-    return debug.plans.filter((p) => p.nodeTimes![p.route.nodeIds.indexOf('san-jose')]! < now)
-      .length;
+    return debug.plans.filter((p) =>
+      cut.every((id) => {
+        const i = p.route.nodeIds.indexOf(id);
+        return i < 0 || p.nodeTimes![i]! < now;
+      }),
+    ).length;
   });
-  await expect(timing.locator('dd').nth(2)).toHaveText('0 / 24');
+  await expect(timing.locator('dd').nth(2)).toHaveText('0 / 30');
   expect(delivered).toBeGreaterThan(0);
-  expect(delivered).toBeLessThan(24);
+  expect(delivered).toBeLessThan(30);
   const live = page.getByRole('region', { name: 'Live network failures' });
   await live.getByText('Routers', { exact: true }).click();
   for (const [i, name] of ['San Jose', 'Sacramento', 'Winnemucca'].entries()) {
@@ -119,7 +125,7 @@ test('groups past a failed router finish while later groups block, with rendered
   });
   await expect(page.locator('.state-chip')).toContainText('BLOCKED');
   await expect(page.locator('.banner')).toContainText('No route — transfer incomplete');
-  await expect(timing.locator('dd').nth(2)).toHaveText(`${delivered} / 24`);
+  await expect(timing.locator('dd').nth(2)).toHaveText(`${delivered} / 30`);
   await page.getByRole('button', { name: 'Resume', exact: true }).click();
   await page.evaluate(() =>
     (window as unknown as { __r3f: import('@react-three/fiber').RootState }).__r3f.invalidate(),
@@ -148,7 +154,7 @@ test('groups past a failed router finish while later groups block, with rendered
         blocked: cars.filter((p) => p.status === 'blocked').length,
       };
     })
-    .toEqual({ total: 24, arrived: delivered, blocked: 24 - delivered });
+    .toEqual({ total: 30, arrived: delivered, blocked: 30 - delivered });
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -163,16 +169,16 @@ test('groups past a failed router finish while later groups block, with rendered
     )
     .toBe(0);
   const rendered = await readRendered();
-  expect(rendered).toHaveLength(24);
+  expect(rendered).toHaveLength(30);
   expect(rendered.filter((p) => p.status === 'arrived')).toHaveLength(delivered);
-  expect(rendered.filter((p) => p.status === 'blocked')).toHaveLength(24 - delivered);
+  expect(rendered.filter((p) => p.status === 'blocked')).toHaveLength(30 - delivered);
   for (const p of rendered) {
     const seq = Number(p.id.replace('car-', ''));
     const slot = lotSlot(p.status === 'arrived' ? world.server : world.client, seq).slot;
     expect(p.x).toBeCloseTo(slot.x, 3);
     expect(p.z).toBeCloseTo(slot.z, 3);
   }
-  await expect(page.locator('.labels3d')).toContainText(`server · ${delivered} / 24 delivered`);
+  await expect(page.locator('.labels3d')).toContainText(`server · ${delivered} / 30 delivered`);
   await page.screenshot({ path: test.info().outputPath('partial-outage.png'), fullPage: true });
   const frozen = await timing.locator('dd').first().innerText();
   const groupTimes = await timing.locator('tbody td:last-child').allTextContents();

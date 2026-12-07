@@ -8,7 +8,7 @@ import {
 
 /**
  * Validates a Submit request, then applies the shared size-based car plan (`toCarPlan`): 10 MB
- * fills 24 cars, smaller sizes get proportionally fewer. `POST /api/upload` returns the same plan
+ * fills 30 cars, smaller sizes get proportionally fewer. `POST /api/upload` returns the same plan
  * for real files, so the browser and server always agree.
  */
 export function packetize(req: PacketizeRequest): PacketizeResponse {

@@ -7,22 +7,29 @@
       "id": "car-0",
       "seq": 0,
       "firstPacket": 0,
-      "lastPacket": 233,
-      "bytes": 351000
+      "lastPacket": 174,
+      "bytes": 262500
     },
     {
       "id": "car-1",
       "seq": 1,
-      "firstPacket": 234,
-      "lastPacket": 466,
-      "bytes": 349500
+      "firstPacket": 175,
+      "lastPacket": 349,
+      "bytes": 262500
     },
     {
       "id": "car-2",
       "seq": 2,
-      "firstPacket": 467,
+      "firstPacket": 350,
+      "lastPacket": 524,
+      "bytes": 262500
+    },
+    {
+      "id": "car-3",
+      "seq": 3,
+      "firstPacket": 525,
       "lastPacket": 699,
-      "bytes": 348076
+      "bytes": 261076
     }
   ]
 }

@@ -10,32 +10,32 @@ describe('carCountFor', () => {
     [12_000, 1],
     [Math.floor(BYTES_PER_CAR), 1],
     [Math.ceil(BYTES_PER_CAR) + 1, 2],
-    [1_048_576, 3],
-    [5_000_000, 12],
-    [9_600_000, 24],
-    [10_000_000, 24],
+    [1_048_576, 4],
+    [5_000_000, 15],
+    [9_600_000, 29],
+    [10_000_000, 30],
   ])('%i B → %i cars', (bytes, cars) => {
     expect(carCountFor(bytes)).toBe(cars);
   });
 
-  it('never exceeds 24 cars', () => {
+  it('never exceeds 30 cars', () => {
     expect(carCountFor(LIMITS.fileMaxBytes * 10)).toBe(LIMITS.maxCars);
   });
 });
 
 describe('toCarPlan', () => {
-  it('10 MB → 6,667 packets in 24 cars; bytes sum to the total', () => {
+  it('10 MB → 6,667 packets in 30 cars; bytes sum to the total', () => {
     const p = toCarPlan(10_000_000);
     expect(p.packetCount).toBe(6667);
-    expect(p.cars).toHaveLength(24);
+    expect(p.cars).toHaveLength(30);
     expect(sum(p.cars)).toBe(10_000_000);
     expect(p.cars.at(-1)!.lastPacket).toBe(6666);
   });
 
-  it('1 MiB → 700 packets in 3 cars (234, 233, 233)', () => {
+  it('1 MiB → 700 packets in 4 cars (175 each)', () => {
     const p = toCarPlan(1_048_576);
     expect(p.packetCount).toBe(700);
-    expect(p.cars.map((c) => c.lastPacket - c.firstPacket + 1)).toEqual([234, 233, 233]);
+    expect(p.cars.map((c) => c.lastPacket - c.firstPacket + 1)).toEqual([175, 175, 175, 175]);
     expect(sum(p.cars)).toBe(1_048_576);
   });
 

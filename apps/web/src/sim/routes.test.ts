@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Network } from '@netsim/shared';
-import { assignRoutes, enumerateRoutes, routeWeights } from './routes';
+import { assignDistinctRoutes, assignRoutes, enumerateRoutes, routeWeights } from './routes';
 
 const node = (id: string, kind: 'client' | 'router' | 'server' = 'router') => ({
   id,
@@ -84,6 +84,30 @@ describe('assignRoutes', () => {
 
   it('assigns nothing when there are no routes', () => {
     expect(assignRoutes([], 3, Math.random)).toEqual([]);
+  });
+});
+
+describe('assignDistinctRoutes', () => {
+  const routes = enumerateRoutes(network, 3);
+
+  it('picks each route at most once while cars remain', () => {
+    const picked = assignDistinctRoutes(routes, routes.length, () => 0.5);
+    expect(new Set(picked.map((r) => r.nodeIds.join('>'))).size).toBe(routes.length);
+  });
+
+  it('reuses the pool when there are more cars than routes', () => {
+    const picked = assignDistinctRoutes(routes, routes.length + 2, () => 0.5);
+    expect(picked).toHaveLength(routes.length + 2);
+  });
+
+  it('respects weights', () => {
+    const picked = assignDistinctRoutes(routes, 4, () => 0.01, [0, 0, 0, 1]);
+    expect(picked.every((r) => r === routes[3])).toBe(true);
+  });
+
+  it('assigns nothing for zero cars or no routes', () => {
+    expect(assignDistinctRoutes(routes, 0, Math.random)).toEqual([]);
+    expect(assignDistinctRoutes([], 3, Math.random)).toEqual([]);
   });
 });
 

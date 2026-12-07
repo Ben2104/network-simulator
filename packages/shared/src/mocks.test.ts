@@ -51,18 +51,18 @@ describe('mock responses match the frozen v2 contract', () => {
   });
 });
 
-describe('packetize-1mib.json (generated from toCarPlan until POST /api/packetize lands)', () => {
-  it('is the documented 1 MiB example: 700 packets in 3 cars (size-based plan)', () => {
+describe('packetize-1mib.json (generated from POST /api/packetize)', () => {
+  it('is the documented 1 MiB example: 700 packets in 4 cars (size-based plan)', () => {
     expect(packetize.totalBytes).toBe(1024 ** 2);
     expect(packetize.packetSizeBytes).toBe(LIMITS.packetSizeBytes);
     expect(packetize.packetCount).toBe(Math.ceil(packetize.totalBytes / LIMITS.packetSizeBytes));
     expect(packetize.cars).toHaveLength(carCountFor(packetize.totalBytes));
   });
 
-  it('equals toCarPlan(1 MiB): 234, 233, 233 packets', () => {
+  it('equals toCarPlan(1 MiB): 175, 175, 175, 175 packets', () => {
     expect(packetize).toEqual(toCarPlan(1024 ** 2));
     const counts = packetize.cars.map((c) => c.lastPacket - c.firstPacket + 1);
-    expect(counts).toEqual([234, 233, 233]);
+    expect(counts).toEqual([175, 175, 175, 175]);
   });
 
   it('covers every packet exactly once, in order, and every byte', () => {

@@ -8,7 +8,7 @@ import type { RouteRequest } from '@netsim/shared';
  */
 export const MOCKS_DIR = new URL('../../../../packages/shared/mocks/', import.meta.url);
 
-/** Requests behind the generated route mocks (also listed in the mocks README). */
+/** Requests behind the generated mocks (also listed in the mocks README). */
 export const ROUTE_MOCK_REQUESTS: Record<string, RouteRequest> = {
   'route-routed': { disabledNodeIds: [], disabledLinkIds: [] },
   // Sacramento + Redding alone now reroutes via the east corridor; Barstow closes that too.
@@ -18,7 +18,10 @@ export const ROUTE_MOCK_REQUESTS: Record<string, RouteRequest> = {
   },
 };
 
-/** Generated from the running app. `packetize-1mib.json` is hand-written until #7 lands. */
+/** The documented 1 MiB file example for `POST /api/packetize`. */
+const PACKETIZE_REQUEST = { source: 'file', fileName: 'essay.pdf', sizeBytes: 1024 ** 2 } as const;
+
+/** Generated from the running app. */
 export async function buildApiMocks(app: FastifyInstance): Promise<Record<string, unknown>> {
   const mocks: Record<string, unknown> = {
     network: (await app.inject({ method: 'GET', url: '/api/network' })).json(),
@@ -26,5 +29,8 @@ export async function buildApiMocks(app: FastifyInstance): Promise<Record<string
   for (const [name, payload] of Object.entries(ROUTE_MOCK_REQUESTS)) {
     mocks[name] = (await app.inject({ method: 'POST', url: '/api/route', payload })).json();
   }
+  mocks['packetize-1mib'] = (
+    await app.inject({ method: 'POST', url: '/api/packetize', payload: PACKETIZE_REQUEST })
+  ).json();
   return mocks;
 }

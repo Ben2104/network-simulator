@@ -245,6 +245,17 @@ export function useSimulation(network: Network | null) {
       if (id !== requestId.current) return;
       const bottleneck = algorithm === 'dijkstra' ? bottleneckId : '';
       const usesBottleneck = !!bottleneck && route.linkPath.includes(bottleneck);
+      // Alternate BFS paths must respect the same outages the route service used.
+      const available: Network = {
+        ...network,
+        nodes: network.nodes.filter((n) => !disabledNodeIds.has(n.id)),
+        links: network.links.filter(
+          (l) =>
+            !disabledLinkIds.has(l.id) &&
+            !disabledNodeIds.has(l.source) &&
+            !disabledNodeIds.has(l.target),
+        ),
+      };
       const timeline =
         route.status === 'unreachable'
           ? blockedTimeline(
@@ -253,7 +264,7 @@ export function useSimulation(network: Network | null) {
               pos,
               route.visitOrder.length * BFS_STEP_SEC,
             )
-          : planRun(upload.packets, route, pos, Math.random, usesBottleneck);
+          : planRun(available, upload.packets, route, pos, Math.random, usesBottleneck);
       const scheduled = scheduleTimeline(network, timeline);
       setRerouteCount(0);
       setRun({

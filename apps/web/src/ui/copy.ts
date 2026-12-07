@@ -57,8 +57,8 @@ export function describePhase(i: CopyInput): PhaseCopy {
     algorithm === 'bgp'
       ? 'Simplified BGP routing; illustrative AS policies; orange shows remaining group routes'
       : usesLinkCost(algorithm)
-        ? 'Dijkstra routing; orange shows remaining group routes; cost is not measured latency'
-        : 'BFS routing; orange shows remaining group routes';
+        ? 'Dijkstra routing; every group follows the lowest-cost route; orange shows remaining paths; cost is not measured latency'
+        : 'BFS routing; most groups take the fewest-hop route, the rest split across nearby paths; orange shows all remaining routes';
   switch (i.phase) {
     case 'idle':
       return {

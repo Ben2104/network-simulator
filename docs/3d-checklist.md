@@ -17,7 +17,7 @@ without a discrete GPU).
 
 ## Submit → Send
 
-- [ ] Submit (Presets → essay.pdf): Auto camera flies to the CSULB lot; 24 coloured cars parked.
+- [ ] Submit (Presets → essay.pdf): Auto camera flies to the CSULB lot; 4 coloured cars parked.
 - [ ] Cars are the Kenney sedan, each painted its own colour; station towns are Kenney houses.
 - [ ] Hovering a car shows its number, packet range and bytes.
 - [ ] Send: camera pulls back; stations light blue in BFS order with an expanding ring and
@@ -25,13 +25,15 @@ without a discrete GPU).
 - [ ] Driving: the chosen route glows orange; cars leave one after another and follow the
       roads (no cutting corners through towns); Auto camera chases the lead car.
 - [ ] Overview during driving: floating beacons keep every car visible across the map.
-- [ ] Delivered: all 24 cars parked in the Oregon lot; Auto camera shows the data center.
+- [ ] Delivered: all cars parked in the Oregon lot (up to 30); Auto camera shows the data center.
 - [ ] Pause freezes cars and rings; Resume continues; 0.25× / 2× change speed smoothly.
 - [ ] Switching to 2D view mid-drive and back shows the same phase and car counts.
 
 ## Route
 
-- [ ] All 24 cars follow the highlighted route selected by BFS or Dijkstra. No random detours.
+- [ ] In BFS mode most cars follow the highlighted fewest-hop route and the rest take nearby
+      alternate paths; Dijkstra keeps every car on its highlighted route.
+- [ ] The BFS route card reports the multi-path split (fewest-hop groups vs alternates).
 - [ ] BFS shows hops and no bandwidth/cost editor; Dijkstra additionally shows its cost and Mbps settings.
 - [ ] Each route station lights a column in the route colour once the first car passes it, and
       every passing car fires a gold ring and a beacon flash.
@@ -50,7 +52,7 @@ without a discrete GPU).
       cars show the primitive shapes, cars still drive, and the console has only one warning per
       model file.
 - [ ] With "reduce motion" on in the OS, the app opens in 2D; 3D is still selectable.
-- [ ] Frame rate stays smooth (≥ 50 fps) with 24 cars on a laptop (DevTools → Performance).
+- [ ] Frame rate stays smooth (≥ 50 fps) with 30 cars on a laptop (DevTools → Performance).
 
 - Fail a router between two groups: the lead keeps its position/timing, the trailing group retries
   from CSULB. Failing an already completed road does not affect the lead.

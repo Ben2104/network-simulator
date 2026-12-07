@@ -32,9 +32,9 @@ test.describe('live failure controls and timing without WebGL', () => {
     await page.clock.runFor(90_000);
     await expect(page.locator('.state-chip')).toContainText('DELIVERED');
     await expect(timing).toContainText('Total completion time');
-    await expect(timing.locator('dd').nth(2)).toHaveText('12 / 12');
-    await expect(timing.locator('tbody tr')).toHaveCount(12);
-    await expect(timing.locator('tbody td:nth-child(2)')).toHaveText(Array(12).fill(/^arrived/));
+    await expect(timing.locator('dd').nth(2)).toHaveText('15 / 15');
+    await expect(timing.locator('tbody tr')).toHaveCount(15);
+    await expect(timing.locator('tbody td:nth-child(2)')).toHaveText(Array(15).fill(/^arrived/));
   });
 
   test('disconnecting all destination roads blocks groups; restore resumes them', async ({
@@ -73,7 +73,7 @@ test.describe('live failure controls and timing without WebGL', () => {
     await expect(page.locator('.state-chip')).toContainText('DELIVERED');
     await expect(timing.locator('dd').nth(2)).toHaveText('1 / 1');
   });
-  test('24 groups report total disconnection for San Jose, Sacramento and Winnemucca, then recover', async ({
+  test('30 groups report total disconnection for San Jose, Sacramento and Winnemucca, then recover', async ({
     page,
   }) => {
     await page.clock.install();
@@ -91,12 +91,12 @@ test.describe('live failure controls and timing without WebGL', () => {
       await expect(live).toContainText(`${i + 1} route updates`);
     }
     await expect(page.locator('.state-chip')).toContainText('BLOCKED');
-    await expect(page.locator('.banner')).toContainText('24 groups waiting at sender');
+    await expect(page.locator('.banner')).toContainText('30 groups waiting at sender');
     const timing = page.getByRole('region', { name: 'Transfer timing', exact: true });
-    await expect(timing.locator('dd').nth(2)).toHaveText('0 / 24');
-    await expect(timing.locator('tbody tr')).toHaveCount(24);
+    await expect(timing.locator('dd').nth(2)).toHaveText('0 / 30');
+    await expect(timing.locator('tbody tr')).toHaveCount(30);
     await expect(timing.locator('tbody td:nth-child(2)')).toHaveText(
-      Array(24).fill(/^No route — waiting at sender/),
+      Array(30).fill(/^No route — waiting at sender/),
     );
     const stopped = await timing.locator('dd').first().textContent();
     const values = await timing.locator('tbody td:last-child').allTextContents();
@@ -107,8 +107,8 @@ test.describe('live failure controls and timing without WebGL', () => {
     await expect(live).toContainText('All roads and routers online');
     await page.clock.runFor(90_000);
     await expect(page.locator('.state-chip')).toContainText('DELIVERED');
-    await expect(timing.locator('dd').nth(2)).toHaveText('24 / 24');
-    await expect(timing.locator('tbody td:nth-child(2)')).toHaveText(Array(24).fill(/^arrived/));
+    await expect(timing.locator('dd').nth(2)).toHaveText('30 / 30');
+    await expect(timing.locator('tbody td:nth-child(2)')).toHaveText(Array(30).fill(/^arrived/));
     const finalTime = await timing.locator('dd').first().textContent();
     await page.clock.runFor(60_000);
     await expect(timing.locator('dd').first()).toHaveText(finalTime!);

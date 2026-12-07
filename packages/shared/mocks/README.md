@@ -9,7 +9,7 @@ server. Each file passes its TypeBox schema (`src/mocks.test.ts`), and the serve
 | `network.json`           | `GET /api/network`    | —                                                                                    | 27 stations, 35 roads, `clientId`, `serverId`       |
 | `route-routed.json`      | `POST /api/route`     | `{ "disabledNodeIds": [], "disabledLinkIds": [] }`                                   | Default coastal route: 26 stations searched, 9 hops |
 | `route-unreachable.json` | `POST /api/route`     | `{ "disabledNodeIds": ["sacramento", "redding", "barstow"], "disabledLinkIds": [] }` | No route: BFS explores 10 stations, empty `path`    |
-| `packetize-1mib.json`    | `POST /api/packetize` | `{ "source": "file", "fileName": "essay.pdf", "sizeBytes": 1048576 }`                | 700 packets in 3 cars (234, 233, 233)               |
+| `packetize-1mib.json`    | `POST /api/packetize` | `{ "source": "file", "fileName": "essay.pdf", "sizeBytes": 1048576 }`                | 700 packets in 4 cars (175 each)                    |
 
 ## Using them
 
@@ -24,10 +24,8 @@ const route = routed as RouteResponse;
 
 ## Updating them
 
-- `network.json` and `route-*.json` are generated: run `npm run mocks -w @netsim/server` after a
-  topology or BFS change, and commit the result.
-- `packetize-1mib.json` is `toCarPlan(1048576)` from `@netsim/shared` (the size-based plan: 1 car
-  per 416.7 KB, 10 MB = 24 cars), because `POST /api/packetize` (#7) is not built yet. Once it is, add it to the generator in
-  `apps/server/src/test/mocks.ts`.
+- `network.json`, `route-*.json` and `packetize-1mib.json` are generated: run
+  `npm run mocks -w @netsim/server` after a topology, routing or packetize change, and commit the
+  result. The 1 MiB file example is 1 car per 333.3 KB, so 10 MB fills 30 cars.
 - The contract is frozen: changing a response shape needs a PR approved by the contract owner and
   an announcement in the team channel.

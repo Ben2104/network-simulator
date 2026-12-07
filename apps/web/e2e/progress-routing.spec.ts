@@ -67,7 +67,8 @@ for (const mode of ['BFS · fewest hops', 'Dijkstra · lowest cost']) {
     expect(after.now).toBe(before.now);
     expect(after.plans[0]!.at).toBe(before.nextAt);
     expect(after.plans[0]!.departAt).toBe(before.departAt);
-    expect(after.plans.every((p) => p.links.includes('oakland--redding'))).toBe(true);
+    // Alternates may still be on other corridors; the lead must take the restored best road.
+    expect(after.plans[0]!.links).toContain('oakland--redding');
     expect(after.plans.every((p) => p.retries === 0)).toBe(true);
     const card = page.getByRole('region', { name: 'Route', exact: true });
     await expect(card).toContainText('Latest calculated best route from the sender');
@@ -79,7 +80,7 @@ for (const mode of ['BFS · fewest hops', 'Dijkstra · lowest cost']) {
     await page.getByRole('button', { name: 'Resume', exact: true }).click();
     await page.clock.runFor(100_000);
     await expect(page.locator('.state-chip')).toContainText('DELIVERED');
-    await expect(timing.locator('dd').nth(2)).toHaveText('24 / 24');
+    await expect(timing.locator('dd').nth(2)).toHaveText('30 / 30');
     await expect(timing.locator('tbody tr').first()).toContainText(
       'Hops: 9 completed · 0 remaining',
     );

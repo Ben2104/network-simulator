@@ -160,7 +160,7 @@ export function Dropzone(props: { disabled: boolean; onUploaded: (u: Upload) => 
   );
 }
 
-/** 24 slots, one per possible car, filled for this file. */
+/** One marker per possible car, filled for this file. */
 export function CarMeter({ cars }: { cars: number }) {
   return (
     <div

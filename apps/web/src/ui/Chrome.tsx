@@ -41,10 +41,12 @@ export function Header() {
       {help && (
         <div className="help" role="note">
           <p>
-            Submit a message or file size. It splits into 1,500-byte packets bundled into up to 24
+            Submit a message or file size. It splits into 1,500-byte packets bundled into up to 30
             cars. Choose BFS for fewest hops, Dijkstra for lowest configured road cost, or BGP for
-            illustrative AS business policy, then Send. On Send, groups use the route chosen by the
-            selected algorithm. Each station lights up as a car reaches it.
+            illustrative AS business policy, then Send. In BFS mode most groups follow the
+            fewest-hop answer while the rest split across nearby alternate paths, like packets
+            taking different routes. Dijkstra and BGP send every group along their chosen route.
+            Each station lights up as a car reaches it.
           </p>
           <p>
             Use the speed control to slow the cars down for a presentation. Click a router to switch

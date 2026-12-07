@@ -15,12 +15,13 @@ Full design rationale: [`superpowers/specs/2026-10-19-3d-packet-highway-design.m
 | Oregon parking lot | server          | lot at "US-West Data Center, Oregon" |
 | Station            | router          | station at a real West Coast city    |
 | Road               | link            | curved road between stations         |
-| Car                | packet bundle   | 3D car; ≤ 24 per transfer            |
+| Car                | packet bundle   | 3D car; ≤ 30 per transfer            |
 
 Flow: **Submit** a file → server splits it into packets → cars appear in the CSULB lot.
 **Send** → the selected algorithm searches the network (stations light up in visit order) → the
-chosen route highlights. BFS minimizes hops; Dijkstra minimizes configured link cost. Every group follows the route
-chosen by the selected algorithm.
+chosen route highlights. BFS minimizes hops; Dijkstra minimizes configured link cost. In BFS mode
+most groups follow the fewest-hop answer and the rest split across nearby alternate paths, like
+packets taking different routes; Dijkstra and BGP keep every group on their chosen route.
 Each car lights up stations it passes and parks in the Oregon lot.
 
 ## System overview
@@ -90,8 +91,8 @@ packet plan (from Submit) and playback state.
 ### 3. Car count scales with file size; real files go to `POST /api/upload`
 
 Files are capped at **10,000,000 bytes (10 MB)**. Packets are 1,500 bytes; the number of cars is
-`ceil(size / (10 MB / 24))` clamped to 1–24, about one car per 416.7 KB. A file at the limit
-fills all 24 cars, a 5 MB file 12, a 1 MiB file 3, anything under ~417 KB one. `toCarPlan()` in
+`ceil(size / (10 MB / 30))` clamped to 1–30, about one car per 333.3 KB. A file at the limit
+fills all 30 cars, a 5 MB file 15, a 1 MiB file 4, anything under ~334 KB one. `toCarPlan()` in
 `packages/shared` is the single implementation, used by the server and the browser.
 
 Dropping (or browsing for) a file in the upload zone streams its bytes to `POST /api/upload`. The
@@ -128,7 +129,8 @@ call, and shape. All algorithm tests run without HTTP.
 
 Fixed topology, BFS neighbors sorted by ID, deterministic packet distribution. Same inputs →
 same route and same cars for the same algorithm/settings, every presentation. Departure gaps
-and cruising speeds vary between sends; every group still follows the chosen route.
+and cruising speeds vary between sends; in BFS mode the set of alternate paths varies too, while
+Dijkstra and BGP keep every group on their chosen route.
 
 ### 8. One pure timeline
 
@@ -243,10 +245,10 @@ on server locale.
 | Input               | Packets | Cars | Notes                       |
 | ------------------- | ------- | ---- | --------------------------- |
 | 1 B                 | 1       | 1    |                             |
-| 12,000 B            | 8       | 1    | under one car's 416.7 KB    |
-| 1 MiB (1,048,576 B) | 700     | 3    | 234, 233, 233 packets       |
-| 5,000,000 B         | 3,334   | 12   |                             |
-| 10,000,000 B        | 6,667   | 24   | the limit fills all 24 cars |
+| 12,000 B            | 8       | 1    | under one car's 333.3 KB    |
+| 1 MiB (1,048,576 B) | 700     | 4    | 175 packets each            |
+| 5,000,000 B         | 3,334   | 15   |                             |
+| 10,000,000 B        | 6,667   | 30   | the limit fills all 30 cars |
 
 ### Map projection
 
@@ -340,8 +342,10 @@ Settings are local to this browser session and are sent per request, never store
 Dijkstra is a pure deterministic algorithm in `apps/server/src/graph/dijkstra.ts`: candidates
 settle by cumulative cost, then hops and code-unit node ID. The fixed graph is small, so the
 implementation uses O(V² + E) scanning. The response trace records settled nodes and cumulative
-costs; the UI calls it **Settled order**, rather than a FIFO queue. Every group follows the returned route in both modes. BFS shows hops only in the route card;
-Dijkstra additionally shows total route cost. The former random alternate-route traffic is disabled.
+costs; the UI calls it **Settled order**, rather than a FIFO queue. In BFS mode most groups follow
+the returned fewest-hop route and the rest take nearby alternates (up to two extra hops, weighted
+toward fewer hops); Dijkstra keeps every group on its returned route. BFS shows hops only in the
+route card; Dijkstra additionally shows total route cost.
 Live failure retries use the selected algorithm and the same configured bandwidths. Animation
 speed and travel-time estimation still use the existing simulation clock and geometry; Mbps
 affects route choice in ordinary runs. In the optional Dijkstra congestion demo, groups depart
@@ -421,10 +425,12 @@ simulation time `t`, using distances from the shared projection.
 - **Packetize.** Uploaded files get their plan from `POST /api/upload`; presets and messages use
   `sim/packetize.ts`, which validates and calls the same shared `toCarPlan()`. The
   `packetizing` state is instantaneous and never shown.
-- **Every group follows the chosen route** (`sim/plan.ts`): BFS uses the returned fewest-hop
-  path; Dijkstra uses the returned minimum-cost path. No groups are randomly assigned alternate
-  routes. This keeps the map animation consistent with the route card and algorithm comparison.
-  An unreachable answer plans no driving; failed groups remain at the sender.
+- **Route mix** (`sim/plan.ts`): BFS keeps 70% of groups (rounded up) on the returned fewest-hop path
+  and gives the rest distinct alternate routes within two extra hops, weighted toward fewer hops
+  and rarely shared roads. Car 0 always stays on BFS so Follow lead car opens on the answer.
+  Dijkstra and BGP use their returned minimum-cost / policy path for every group, so the map
+  animation stays consistent with the route card and algorithm comparison. An unreachable answer
+  plans no driving; failed groups remain at the sender.
 - **Natural traffic.** Departure gaps vary (0.55–1.45 × `CAR_STAGGER_SEC`) and each car cruises
   at its own speed (±12 %). Speeds are handed out fastest first, so no car drives through a
   slower one on the shared road out of the CSULB lot. Without an `rng` the timeline is fully
@@ -454,7 +460,7 @@ simulation time `t`, using distances from the shared projection.
   shows a light column in the route colour, and every pass fires a gold shockwave ring and a
   beacon flash.
 - **Cars.** One drei `<Instances>` per car part (body, glass, wheels, lights, stalk, halo,
-  beacon): seven draw calls for 24 cars. Beacons on a stalk above each car scale with camera
+  beacon): seven draw calls for 30 cars. Beacons on a stalk above each car scale with camera
   distance, and driving cars get a pulsing ground halo in their colour, so cars stay visible in
   the overview.
 - **Labels.** Plain DOM in a layer over the canvas, projected and decluttered by priority each
@@ -543,9 +549,9 @@ URI-encoded `X-File-Name` header (display only, never logged or stored).
   "region": "oregon",
   "packetSizeBytes": 1500,
   "packetCount": 700,
-  "carCount": 3,
-  "cars": [{ "id": "car-0", "seq": 0, "firstPacket": 0, "lastPacket": 233, "bytes": 351000 }],
-  "summary": "essay.pdf is 1.05 MB (under the 10 MB limit): 700 packets in 3 cars."
+  "carCount": 4,
+  "cars": [{ "id": "car-0", "seq": 0, "firstPacket": 0, "lastPacket": 174, "bytes": 262500 }],
+  "summary": "essay.pdf is 1.05 MB (under the 10 MB limit): 700 packets in 4 cars."
 }
 ```
 
