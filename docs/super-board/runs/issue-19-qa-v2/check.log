@@ -1,0 +1,87 @@
+
+> check
+> npm run lint && npm run format:check && npm run typecheck && npm run test
+
+
+> lint
+> eslint .
+
+
+> format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> typecheck
+> npm run build -w @netsim/shared && npm run typecheck --workspaces --if-present
+
+
+> @netsim/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @netsim/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @netsim/server@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @netsim/web@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> test
+> npm run build -w @netsim/shared && npm run test --workspaces --if-present
+
+
+> @netsim/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @netsim/shared@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/kaydee/Developer/network-simulator/.claude/worktrees/issue-19-qa/packages/shared
+
+
+ Test Files  6 passed (6)
+      Tests  76 passed (76)
+   Start at  13:05:15
+   Duration  1.38s (import 69%, transform 22%, tests 6%, worker 4%)
+
+
+> @netsim/server@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/kaydee/Developer/network-simulator/.claude/worktrees/issue-19-qa/apps/server
+
+
+ Test Files  9 passed (9)
+      Tests  119 passed (119)
+   Start at  13:05:17
+   Duration  3.96s (import 46%, tests 36%, transform 17%, worker 1%)
+
+
+> @netsim/web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/kaydee/Developer/network-simulator/.claude/worktrees/issue-19-qa/apps/web
+
+(node:25907) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+ Test Files  14 passed (14)
+      Tests  126 passed (126)
+   Start at  13:05:21
+   Duration  3.01s (import 60%, transform 20%, tests 17%, worker 3%)
+
+    Isolate  14 workers spawned · ~540ms startup each (spawn + environment, per file)
+             at least ~540ms faster with isolate: false — reuses workers across files instead of one per file
+
